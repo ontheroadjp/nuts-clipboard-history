@@ -6,7 +6,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {addItem, isTerminal, parseHistory, searchItems} from './history.js';
+import {addItem, isTerminal, parseHistory, removeItem, searchItems} from './history.js';
 
 const VISIBLE_ITEMS = 10;
 const PASTE_DELAY_MS = 150;
@@ -74,8 +74,10 @@ export default class ClipboardHistory extends Extension {
 
     _capture() {
         const generation = ++this._generation;
+        const skipText = this._skipCaptureText;
+        this._skipCaptureText = null;
         this._clipboard.get_text(St.ClipboardType.CLIPBOARD, (_clipboard, text) => {
-            if (!this._enabled || generation !== this._generation || !text)
+            if (!this._enabled || generation !== this._generation || !text || text === skipText)
                 return;
             const next = addItem(this._items, text);
             if (next === this._items)
@@ -186,22 +188,27 @@ export default class ClipboardHistory extends Extension {
             this._refresh();
         } else if (key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) {
             if (this._filtered[this._index])
-                this._paste(this._filtered[this._index]);
+                this._paste(this._filtered[this._index], ctrlOnly);
         } else {
             return Clutter.EVENT_PROPAGATE;
         }
         return Clutter.EVENT_STOP;
     }
 
-    _paste(text) {
+    _paste(text, removeAfterPaste = false) {
         const target = this._targetWindow;
         const useShift = this._targetIsTerminal;
+        if (removeAfterPaste) {
+            ++this._generation;
+            this._skipCaptureText = text;
+        }
         this._clipboard.set_text(St.ClipboardType.CLIPBOARD, text);
         this._hide();
         if (this._pasteTimeout)
             GLib.source_remove(this._pasteTimeout);
         this._pasteTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PASTE_DELAY_MS, () => {
             this._pasteTimeout = 0;
+            this._skipCaptureText = null;
             if (!target || global.display.focus_window !== target) {
                 console.warn('Clipboard history: paste cancelled because focus changed');
                 return GLib.SOURCE_REMOVE;
@@ -217,6 +224,11 @@ export default class ClipboardHistory extends Extension {
             if (useShift)
                 this._keyboard.notify_key(time, KEY_LEFTSHIFT, Clutter.KeyState.RELEASED);
             this._keyboard.notify_key(time, KEY_LEFTCTRL, Clutter.KeyState.RELEASED);
+            if (removeAfterPaste) {
+                ++this._generation;
+                this._items = removeItem(this._items, text);
+                this._save();
+            }
             return GLib.SOURCE_REMOVE;
         });
     }
