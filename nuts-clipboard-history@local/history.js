@@ -12,6 +12,10 @@ export function searchItems(items, query) {
     return items.filter(item => item.toLocaleLowerCase().includes(needle));
 }
 
+export function removeItem(items, text) {
+    return items.filter(item => item !== text);
+}
+
 export function parseHistory(data) {
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed))
