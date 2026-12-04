@@ -8,5 +8,6 @@ GNOME Shell の選択変更を監視し、テキスト履歴の保存、検索�
 
 ## 変更履歴（git log より自動生成）
 
-- 9843d82 feat(#4): dismiss history on outside click
+- 014855a feat(#6): paste and remove selected history item
+- 89f7aa0 feat(#4): dismiss history on outside click (#5)
 - 1c241f8 feat(#2): add searchable clipboard history (#3)
