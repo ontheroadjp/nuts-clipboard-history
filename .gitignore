@@ -9,3 +9,8 @@ CLAUDE.md
 
 # Compiled GNOME schemas
 nuts-clipboard-history@local/schemas/gschemas.compiled
+.claude/commands/
+.claude/hooks/
+.claude/scripts/
+.claude/skills/
+.claude/templates/
