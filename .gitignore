@@ -14,3 +14,7 @@ nuts-clipboard-history@local/schemas/gschemas.compiled
 .claude/scripts/
 .claude/skills/
 .claude/templates/
+.claude/playbooks/
+.claude/principles/
+.codex/playbooks/
+.codex/principles/
